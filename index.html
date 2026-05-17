@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Munir Kabir — AI Backend & Full-Stack Engineer</title>
+<meta name="description" content="Munir Kabir · AI backend systems · Full-stack developer · TypeScript, Python, Swift, Kotlin, Dart. Real 3D portfolio." />
+<style>
+  :root{
+    --bg:#05070d; --panel:rgba(18,22,32,.55); --line:rgba(255,255,255,.08);
+    --text:#eef1f7; --muted:#8892a6; --accent:#7c9cff; --accent2:#5eead4; --accent3:#f0abfc;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;cursor:none}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{color:var(--accent2)}
+
+  /* 3D canvas fills viewport */
+  #scene{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+  /* Custom cursor */
+  .cursor{position:fixed;top:0;left:0;width:14px;height:14px;border-radius:50%;background:var(--accent2);box-shadow:0 0 24px var(--accent2);pointer-events:none;z-index:9999;mix-blend-mode:screen;transform:translate(-50%,-50%);transition:transform .12s}
+  .cursor-ring{position:fixed;top:0;left:0;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(124,156,255,.6);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .25s cubic-bezier(.2,.8,.2,1),width .2s,height .2s}
+  a:hover ~ .cursor,.hover-trigger:hover ~ .cursor{transform:translate(-50%,-50%) scale(1.5)}
+
+  /* Background gradients */
+  body::before{
+    content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(900px circle at 15% 10%,rgba(124,156,255,.16),transparent 55%),
+      radial-gradient(900px circle at 85% 90%,rgba(94,234,212,.12),transparent 55%),
+      radial-gradient(700px circle at 50% 50%,rgba(240,171,252,.08),transparent 60%);
+    animation:drift 28s ease-in-out infinite alternate;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(ellipse at center,#000 25%,transparent 75%);
+  }
+  @keyframes drift{0%{transform:translate(0,0)}100%{transform:translate(-40px,30px)}}
+
+  /* Content overlay */
+  .content{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:48px 28px 100px}
+
+  /* NAV */
+  nav.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:120px;animation:fadeUp .9s both}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:-.02em}
+  .brand-dot{width:10px;height:10px;border-radius:50%;background:var(--accent2);box-shadow:0 0 16px var(--accent2);animation:pulse 2s infinite}
+  .nav-links{display:flex;gap:24px;font-size:14px;color:var(--muted)}
+  .nav-links a{color:var(--muted);transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+  /* HERO */
+  .hero{min-height:60vh;display:flex;flex-direction:column;justify-content:center;animation:fadeUp 1s .1s both}
+  .tagline{font-family:var(--mono);font-size:13px;color:var(--accent2);margin-bottom:18px;letter-spacing:.08em}
+  h1{
+    font-size:clamp(48px,7vw,96px);font-weight:800;letter-spacing:-.04em;line-height:1;margin-bottom:24px;
+    background:linear-gradient(135deg,#fff 0%,#a5b4fc 55%,#5eead4 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  h1 .small{display:block;font-size:.4em;font-weight:600;color:var(--muted);margin-top:14px;-webkit-text-fill-color:var(--muted);letter-spacing:0}
+  .hero-sub{font-size:18px;color:var(--muted);max-width:640px;line-height:1.7;margin-bottom:32px}
+  .hero-sub strong{color:var(--text);font-weight:600}
+  .cta{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:12px;font-weight:600;font-size:14px;
+    border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);color:var(--text);
+    transition:all .25s cubic-bezier(.2,.8,.2,1);cursor:none;
+  }
+  .btn:hover{transform:translateY(-3px);border-color:var(--accent);color:var(--accent);box-shadow:0 14px 40px -10px rgba(124,156,255,.4)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0a0d14;border-color:transparent}
+  .btn.primary:hover{color:#0a0d14;filter:brightness(1.1)}
+
+  /* Sections */
+  section{margin-top:120px;animation:fadeUp 1s both}
+  h2{font-size:36px;font-weight:800;letter-spacing:-.03em;margin-bottom:14px}
+  h2 .num{font-family:var(--mono);font-size:14px;color:var(--accent);font-weight:600;margin-right:14px;vertical-align:middle}
+  .section-sub{color:var(--muted);font-size:15px;max-width:600px;margin-bottom:40px;line-height:1.7}
+
+  /* About grid */
+  .about-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:32px}
+  @media(max-width:880px){.about-grid{grid-template-columns:1fr}}
+  .about-text p{color:#c5cbdb;line-height:1.85;font-size:16px;margin-bottom:18px}
+  .about-text strong{color:var(--accent2);font-weight:600}
+  .traits{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .trait{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(12px);transition:all .3s}
+  .trait:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .trait-label{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+  .trait-val{font-weight:700;font-size:18px;background:linear-gradient(135deg,#fff,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* Stack */
+  .stack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:880px){.stack-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.stack-grid{grid-template-columns:1fr}}
+  .stack-card{padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px);transition:all .35s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
+  .stack-card:hover{transform:translateY(-5px);border-color:rgba(124,156,255,.3);box-shadow:0 20px 50px -15px rgba(124,156,255,.3)}
+  .stack-card-icon{font-size:28px;margin-bottom:14px}
+  .stack-card h3{font-size:16px;font-weight:700;margin-bottom:12px;color:var(--text)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.03);border:1px solid var(--line);padding:4px 9px;border-radius:6px;color:var(--text);transition:all .2s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* Projects */
+  .projects{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  @media(max-width:880px){.projects{grid-template-columns:1fr}}
+  .project{padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px);transition:all .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;cursor:none}
+  .project::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));opacity:0;transition:opacity .3s}
+  .project:hover{transform:translateY(-6px);border-color:rgba(124,156,255,.3);box-shadow:0 25px 60px -20px rgba(124,156,255,.3)}
+  .project:hover::before{opacity:1}
+  .project-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .project-title{font-size:18px;font-weight:700;letter-spacing:-.01em}
+  .project-title a{color:var(--text)}
+  .project-title a:hover{color:var(--accent)}
+  .project-stars{font-family:var(--mono);font-size:12px;color:var(--warn,#fbbf24);display:flex;align-items:center;gap:4px;white-space:nowrap}
+  .project-desc{color:#c5cbdb;font-size:14px;line-height:1.6;flex:1}
+  .project-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+  .project-lang{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .lang-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .project-link{font-family:var(--mono);font-size:12px;color:var(--accent2)}
+
+  /* Categories */
+  .cat-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+  .cat-tab{padding:8px 14px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-family:var(--mono);color:var(--muted);cursor:none;transition:all .2s}
+  .cat-tab.active,.cat-tab:hover{color:var(--accent);border-color:var(--accent);background:rgba(124,156,255,.08)}
+
+  /* Contact */
+  .contact-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px}
+
+  /* Footer */
+  footer{margin-top:80px;padding-top:32px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;font-family:var(--mono);text-align:center}
+
+  /* Loader */
+  .loader{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity .6s}
+  .loader.hide{opacity:0;pointer-events:none}
+  .loader-text{font-family:var(--mono);font-size:13px;color:var(--muted);letter-spacing:.2em}
+  .loader-bar{width:200px;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+  .loader-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:load 1.4s ease-in-out infinite}
+  @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader-text">LOADING 3D EXPERIENCE</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<canvas id="scene"></canvas>
+<div class="cursor-ring" id="ring"></div>
+<div class="cursor" id="cur"></div>
+
+<div class="content">
+
+  <nav class="top">
+    <div class="brand"><span class="brand-dot"></span> <span>Munir Kabir</span></div>
+    <div class="nav-links">
+      <a href="#about">about</a>
+      <a href="#stack">stack</a>
+      <a href="#work">work</a>
+      <a href="#contact">contact</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="tagline">// AI BACKEND × FULL-STACK ENGINEER</div>
+    <h1>I build intelligent<br/>systems that ship.<span class="small">From AI backends to mobile, web, and bots — end to end.</span></h1>
+    <p class="hero-sub">
+      I'm <strong>Munir Kabir</strong> — an AI backend systems expert and full-stack developer.
+      I design <strong>agentic AI infrastructure</strong>, ship cross-platform apps in Swift / Kotlin / Flutter,
+      build production-grade web platforms with React + FastAPI / Node, and orchestrate <strong>multi-agent LLM systems</strong>
+      that power real products. <strong>76+ public repos</strong>, including Claude Code plugins used by thousands of developers.
+    </p>
+    <div class="cta">
+      <a class="btn primary hover-trigger" href="https://github.com/black12-ag?tab=repositories">Browse 76+ Repos →</a>
+      <a class="btn hover-trigger" href="mailto:muay01111@gmail.com">muay01111@gmail.com</a>
+      <a class="btn hover-trigger" href="https://github.com/black12-ag/portfolio">Live Portfolio</a>
+    </div>
+  </header>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <h2><span class="num">01.</span> About</h2>
+    <p class="section-sub">What I do, how I think, and what I'm best at.</p>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>I'm a <strong>full-stack developer specialized in AI backend systems</strong> — the kind of engineer who can take an idea from "we should build this" to a production system serving real users.</p>
+        <p>My core expertise is <strong>agentic AI infrastructure</strong>: LLM orchestration, multi-agent swarms, RAG pipelines, MCP servers, and Claude Code plugins. I've shipped <strong>180+ AI skills</strong> and <strong>17+ plugins</strong> consumed by thousands of developers.</p>
+        <p>On the product side, I build <strong>cross-platform mobile apps</strong> (Swift, Kotlin, Flutter), <strong>fintech and payment systems</strong> (Ethiopian bank verification, ShegerPay SDK), and <strong>production web platforms</strong> with React + TypeScript on the frontend and FastAPI / Node / Firebase / Supabase on the backend.</p>
+        <p>I care about <strong>shipping</strong> — not prototypes. Every project here is real code, deployed, and in use.</p>
+      </div>
+      <div class="traits">
+        <div class="trait"><div class="trait-label">Role</div><div class="trait-val">AI + Full-Stack</div></div>
+        <div class="trait"><div class="trait-label">Repos</div><div class="trait-val">76+ Public</div></div>
+        <div class="trait"><div class="trait-label">Stars</div><div class="trait-val">84+</div></div>
+        <div class="trait"><div class="trait-label">Focus</div><div class="trait-val">Agentic AI</div></div>
+        <div class="trait"><div class="trait-label">Location</div><div class="trait-val">Ethiopia 🇪🇹</div></div>
+        <div class="trait"><div class="trait-label">Status</div><div class="trait-val">Available</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section id="stack">
+    <h2><span class="num">02.</span> Stack</h2>
+    <p class="section-sub">The tools I reach for — picked by tier, not hype.</p>
+    <div class="stack-grid">
+      <div class="stack-card">
+        <div class="stack-card-icon">🤖</div>
+        <h3>AI & Agents</h3>
+        <div class="chips">
+          <span class="chip">Claude API</span><span class="chip">OpenAI</span><span class="chip">Claude Code</span>
+          <span class="chip">Agent SDK</span><span class="chip">MCP Servers</span><span class="chip">RAG</span>
+          <span class="chip">LangChain</span><span class="chip">Vector DBs</span><span class="chip">Multi-agent</span>
+        </div>
+      </div>
+      <div class="stack-card">
+        <div class="stack-card-icon">⚙️</div>
+        <h3>Backend</h3>
+        <div class="chips">
+          <span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">Node.js</span>
+          <span class="chip">TypeScript</span><span class="chip">Go</span><span class="chip">Rust</span>
+          <span class="chip">PostgreSQL</span><span class="chip">Redis</span><span class="chip">Docker</span>
+        </div>
+      </div>
+      <div class="stack-card">
+        <div class="stack-card-icon">🎨</div>
+        <h3>Frontend & Web</h3>
+        <div class="chips">
+          <span class="chip">React 18</span><span class="chip">Next.js</span><span class="chip">TypeScript</span>
+          <span class="chip">Tailwind</span><span class="chip">Framer Motion</span><span class="chip">Vite</span>
+          <span class="chip">Three.js</span><span class="chip">Radix UI</span>
+        </div>
+      </div>
+      <div class="stack-card">
+        <div class="stack-card-icon">📱</div>
+        <h3>Mobile</h3>
+        <div class="chips">
+          <span class="chip">Swift / SwiftUI</span><span class="chip">Kotlin</span><span class="chip">Jetpack Compose</span>
+          <span class="chip">Flutter / Dart</span><span class="chip">React Native</span><span class="chip">Expo</span>
+        </div>
+      </div>
+      <div class="stack-card">
+        <div class="stack-card-icon">☁️</div>
+        <h3>Infra & Cloud</h3>
+        <div class="chips">
+          <span class="chip">Firebase</span><span class="chip">Supabase</span><span class="chip">Cloudflare</span>
+          <span class="chip">Vercel</span><span class="chip">Netlify</span><span class="chip">GitHub Actions</span>
+          <span class="chip">CI/CD</span>
+        </div>
+      </div>
+      <div class="stack-card">
+        <div class="stack-card-icon">🤝</div>
+        <h3>Integrations</h3>
+        <div class="chips">
+          <span class="chip">Telegram Bots</span><span class="chip">Stripe</span><span class="chip">Telebirr</span>
+          <span class="chip">CBE / Dashen</span><span class="chip">WebSockets</span><span class="chip">REST/GraphQL</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work">
+    <h2><span class="num">03.</span> Featured Work</h2>
+    <p class="section-sub">Real shipped projects. Open source. Click through to GitHub.</p>
+
+    <div class="projects">
+
+      <div class="project">
+        <div class="project-head">
+          <div class="project-title"><a href="https://github.com/black12-ag/warp-bypass">warp-bypass</a></div>
+          <div class="project-stars">★ 54</div>
+        </div>
+        <div class="project-desc">Reverse-engineered bypass tool for Warp terminal. Most-starred project, popular with power users.</div>
+        <div class="project-meta">
+          <div class="project-lang"><span class="lang-dot" style="background:#3572A5"></span> Python</div>
+          <a class="project-link" href="https://github.com/black12-ag/warp-bypass">view →</a>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-head">
+          <div class="project-title"><a href="https://github.com/black12-ag/windsurf-bypass">windsurf-bypass</a></div>
+          <div class="project-stars">★ 17</div>
+        </div>
+        <div class="project-desc">Workflow bypass for the Windsurf IDE — extends limits, preserves productivity.</div>
+        <div class="project-meta">
+          <div class="project-lang"><span class="lang-dot" style="background:#3572A5"></span> Python</div>
+          <a class="project-link" href="https://github.com/black12-ag/windsurf-bypass">view →</a>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-head">
+          <div class="project-title"><a href="https://github.com/black12-ag/cursor-bypass-tool">cursor-bypass-tool</a></div>
+          <div class="project-stars">★ 13</div>
+        </div>
+        <div class="project-desc">Powerful developer-workflow tool for Cursor IDE. Open-source, IDE-agnostic optimizer.</div>
+        <div class="project-meta">
+          <div class="project-lang"><span class="lang-dot" style="background:#3572A5"></span> Python</div>
+          <a class="project-link" href="https://github.com/black12-ag/cursor-bypass-tool">view →</a>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-head">
+          <div class="project-title"><a href="https://github.com/black12-ag/Tracker">Tracker</a></div>
+          <div class="project-stars">📱 Flutter</div>
+        </div>
+        <div class="project-desc">Minimalist business management system for small-scale liquid soap producers. Flutter + Supabase. Fast data entry, clear financial visibility.</div>
+        <div class="project-meta">
+          <div class="project-lang"><span class="lang-dot" style="background:#00B4AB"></span> Dart</div>
+          <a class="project-link" href="https://github.com/black12-ag/Tracker">view →</a>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-head">
+          <div class="project-title"><a href="https://github.com/black12-ag/verifier">verifier</a></div>
+          <div class="project-stars">🏦 Fintech</div>
+        </div>
+        <div class="project-desc">TypeScript API to verify payment receipts from CBE, Telebirr, Dashen, Bank of Abyssinia, CBEBirr. Production-grade fintech infra for Ethiopia.</div>
+        <div class="project-meta">
+          <div class="project-lang"><span class="lang-dot" style="background:#3178c6"></span> TypeScript</div>
+          <a class="project-link" href="https://github.com/black12-ag/verifier">view →</a>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-head">
+          <div class="project-title"><a href="https://github.com/black12-ag/claude-memory">claude-memory</a></div>
+          <div class="project-stars">🧠 AI</div>
+        </div>
+        <div class="project-desc">Claude Code plugin: captures everything Claude does, AI-compresses it, injects relevant context into future sessions. Built on Anthropic's agent SDK.</div>
+        <div class="project-meta">
+          <div class="project-lang"><span class="lang-dot" style="background:#3178c6"></span> TypeScript</div>
+          <a class="project-link" href="https://github.com/black12-ag/claude-memory">view →</a>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-head">
+          <div class="project-title"><a href="https://github.com/black12-ag/claude-skill">claude-skill</a></div>
+          <div class="project-stars">⚡ 180+ skills</div>
+        </div>
+        <div class="project-desc">180+ Claude Code skills and 17 plugins. One command installs the full stack on a new Mac. Used by AI engineers worldwide.</div>
+        <div class="project-meta">
+          <div class="project-lang"><span class="lang-dot" style="background:#3572A5"></span> Python</div>
+          <a class="project-link" href="https://github.com/black12-ag/claude-skill">view →</a>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-head">
+          <div class="project-title"><a href="https://github.com/black12-ag/open-design">open-design</a></div>
+          <div class="project-stars">🎨 19 skills</div>
+        </div>
+        <div class="project-desc">Local-first open-source alternative to Claude Design. 19 skills, 71 design systems, multi-platform prototypes — runs on every major AI CLI.</div>
+        <div class="project-meta">
+          <div class="project-lang"><span class="lang-dot" style="background:#3178c6"></span> TypeScript</div>
+          <a class="project-link" href="https://github.com/black12-ag/open-design">view →</a>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-head">
+          <div class="project-title"><a href="https://github.com/black12-ag/ruflo-50-ai-agent-">ruflo-50-ai-agent</a></div>
+          <div class="project-stars">🌊 Agent OS</div>
+        </div>
+        <div class="project-desc">Agent orchestration platform for Claude — multi-agent swarms, autonomous workflows, conversational AI. Self-learning swarm intelligence + RAG.</div>
+        <div class="project-meta">
+          <div class="project-lang"><span class="lang-dot" style="background:#3178c6"></span> TypeScript</div>
+          <a class="project-link" href="https://github.com/black12-ag/ruflo-50-ai-agent-">view →</a>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-head">
+          <div class="project-title"><a href="https://github.com/black12-ag/graphify">graphify</a></div>
+          <div class="project-stars">🕸️ Knowledge graph</div>
+        </div>
+        <div class="project-desc">Turn any folder of code, docs, papers, images, or videos into a queryable knowledge graph. AST + LLM hybrid. Cross-CLI agent skill.</div>
+        <div class="project-meta">
+          <div class="project-lang"><span class="lang-dot" style="background:#3572A5"></span> Python</div>
+          <a class="project-link" href="https://github.com/black12-ag/graphify">view →</a>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-head">
+          <div class="project-title"><a href="https://github.com/black12-ag/zerobrew">zerobrew</a></div>
+          <div class="project-stars">🦀 Rust · 5-20× faster</div>
+        </div>
+        <div class="project-desc">Experimental Homebrew alternative in Rust — 5-20× faster package operations. Performance-first systems work.</div>
+        <div class="project-meta">
+          <div class="project-lang"><span class="lang-dot" style="background:#dea584"></span> Rust</div>
+          <a class="project-link" href="https://github.com/black12-ag/zerobrew">view →</a>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-head">
+          <div class="project-title"><a href="https://github.com/black12-ag/portfolio">portfolio</a></div>
+          <div class="project-stars">🌐 Live</div>
+        </div>
+        <div class="project-desc">My personal portfolio. React 18 + Vite + TypeScript + Tailwind + Framer Motion + Radix UI. 19K LOC, 94 commits, premium motion system.</div>
+        <div class="project-meta">
+          <div class="project-lang"><span class="lang-dot" style="background:#3178c6"></span> TypeScript</div>
+          <a class="project-link" href="https://github.com/black12-ag/portfolio">view →</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <h2><span class="num">04.</span> Let's Build</h2>
+    <p class="section-sub">Got a hard problem? AI backend, agentic systems, fintech, mobile, web — let's talk.</p>
+    <div class="contact-row">
+      <a class="btn primary hover-trigger" href="mailto:muay01111@gmail.com">📧 muay01111@gmail.com</a>
+      <a class="btn hover-trigger" href="https://github.com/black12-ag">⭐ Follow on GitHub</a>
+      <a class="btn hover-trigger" href="https://github.com/black12-ag/portfolio">🌐 Visit Portfolio</a>
+    </div>
+  </section>
+
+  <footer>
+    <div>built with three.js · ☕ · ethiopia</div>
+    <div style="margin-top:6px">© 2026 munir kabir · muay01111@gmail.com</div>
+  </footer>
+
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+// ── SCENE SETUP ─────────────────────────────────────────────
+const canvas = document.getElementById('scene');
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x05070d, 0.025);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0, 1.5, 6);
+
+const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+
+// ── LIGHTING ────────────────────────────────────────────────
+const ambient = new THREE.AmbientLight(0x6070a0, 0.4);
+scene.add(ambient);
+
+const key = new THREE.DirectionalLight(0x7c9cff, 1.4);
+key.position.set(5,8,5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048,2048);
+key.shadow.camera.left=-10;key.shadow.camera.right=10;
+key.shadow.camera.top=10;key.shadow.camera.bottom=-10;
+scene.add(key);
+
+const fill = new THREE.DirectionalLight(0x5eead4, 0.5);
+fill.position.set(-5,3,-5);
+scene.add(fill);
+
+const rim = new THREE.PointLight(0xf0abfc, 1.2, 12);
+rim.position.set(0,3,-3);
+scene.add(rim);
+
+// ── 3D CHARACTER (rigged humanoid) ─────────────────────────
+const character = new THREE.Group();
+scene.add(character);
+
+const skinMat = new THREE.MeshStandardMaterial({color:0xfbbf24,roughness:.4,metalness:.1,emissive:0xea4335,emissiveIntensity:.05});
+const shirtMat = new THREE.MeshStandardMaterial({color:0x7c9cff,roughness:.7,metalness:.2});
+const pantsMat = new THREE.MeshStandardMaterial({color:0x1e293b,roughness:.8,metalness:.1});
+const eyeWhite = new THREE.MeshStandardMaterial({color:0xffffff,roughness:.2});
+const eyeBlack = new THREE.MeshStandardMaterial({color:0x000000,roughness:.1,metalness:.5});
+
+// Head
+const head = new THREE.Group();
+const skull = new THREE.Mesh(new THREE.SphereGeometry(0.45,32,32),skinMat);
+skull.scale.set(.9,1,.85);skull.castShadow=true;
+head.add(skull);
+
+// Eyes
+const eyeL = new THREE.Mesh(new THREE.SphereGeometry(.09,16,16),eyeWhite);
+eyeL.position.set(-.15,.05,.38);head.add(eyeL);
+const eyeR = eyeL.clone();eyeR.position.x=.15;head.add(eyeR);
+
+const pupilL = new THREE.Mesh(new THREE.SphereGeometry(.045,16,16),eyeBlack);
+pupilL.position.set(-.15,.05,.45);head.add(pupilL);
+const pupilR = pupilL.clone();pupilR.position.x=.15;head.add(pupilR);
+
+// Hair
+const hair = new THREE.Mesh(new THREE.SphereGeometry(.46,32,16,0,Math.PI*2,0,Math.PI/1.6),new THREE.MeshStandardMaterial({color:0x1a1a2e,roughness:.9}));
+hair.scale.set(.95,1,.9);hair.position.y=.05;head.add(hair);
+
+// Mouth (smiling curve)
+const mouthGeo = new THREE.TorusGeometry(.08,.015,8,16,Math.PI);
+const mouth = new THREE.Mesh(mouthGeo,new THREE.MeshStandardMaterial({color:0xea4335,roughness:.4}));
+mouth.position.set(0,-.18,.4);mouth.rotation.z=Math.PI;
+head.add(mouth);
+
+head.position.y = 1.9;
+character.add(head);
+
+// Body / torso
+const torso = new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,1,16),shirtMat);
+torso.position.y = 1.05;torso.castShadow=true;
+character.add(torso);
+
+// Logo on shirt
+const logo = new THREE.Mesh(new THREE.CircleGeometry(.12,32),new THREE.MeshStandardMaterial({color:0x5eead4,emissive:0x5eead4,emissiveIntensity:.5}));
+logo.position.set(0,1.15,.36);
+character.add(logo);
+
+// Arms (groups so we can swing)
+function makeArm(side){
+  const arm = new THREE.Group();
+  const shoulder = new THREE.Mesh(new THREE.SphereGeometry(.13,16,16),shirtMat);
+  arm.add(shoulder);
+  const upper = new THREE.Mesh(new THREE.CapsuleGeometry(.1,.5,8,16),shirtMat);
+  upper.position.y=-.35;upper.castShadow=true;
+  arm.add(upper);
+  const forearm = new THREE.Group();
+  forearm.position.y=-.7;
+  const forearmMesh = new THREE.Mesh(new THREE.CapsuleGeometry(.09,.45,8,16),skinMat);
+  forearmMesh.position.y=-.25;forearmMesh.castShadow=true;
+  forearm.add(forearmMesh);
+  const hand = new THREE.Mesh(new THREE.SphereGeometry(.11,16,16),skinMat);
+  hand.position.y=-.55;
+  forearm.add(hand);
+  arm.add(forearm);
+  arm.position.set(side*.5,1.5,0);
+  arm.userData.forearm = forearm;
+  return arm;
+}
+const armL = makeArm(-1);
+const armR = makeArm(1);
+character.add(armL,armR);
+
+// Legs
+function makeLeg(side){
+  const leg = new THREE.Group();
+  const upper = new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,8,16),pantsMat);
+  upper.position.y=-.35;upper.castShadow=true;
+  leg.add(upper);
+  const lower = new THREE.Group();
+  lower.position.y=-.65;
+  const lowerMesh = new THREE.Mesh(new THREE.CapsuleGeometry(.11,.5,8,16),pantsMat);
+  lowerMesh.position.y=-.3;lowerMesh.castShadow=true;
+  lower.add(lowerMesh);
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(.18,.1,.3),new THREE.MeshStandardMaterial({color:0x0a0d14,roughness:.5}));
+  foot.position.set(0,-.55,.07);
+  lower.add(foot);
+  leg.add(lower);
+  leg.position.set(side*.18,.55,0);
+  leg.userData.lower = lower;
+  return leg;
+}
+const legL = makeLeg(-1);
+const legR = makeLeg(1);
+character.add(legL,legR);
+
+// Floor (subtle disk for shadow)
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(8,64),
+  new THREE.MeshStandardMaterial({color:0x0a0d14,roughness:1,metalness:0,transparent:true,opacity:.5})
+);
+floor.rotation.x=-Math.PI/2;
+floor.position.y=0;
+floor.receiveShadow=true;
+scene.add(floor);
+
+// ── FLOATING TECH ORBS (around character) ──────────────────
+const orbs = [];
+const orbCount = 8;
+for(let i=0;i<orbCount;i++){
+  const color = [0x7c9cff,0x5eead4,0xf0abfc,0xfbbf24][i%4];
+  const orb = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(.15,0),
+    new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.6,roughness:.3,metalness:.7})
+  );
+  orb.userData = {
+    angle: (i/orbCount)*Math.PI*2,
+    radius: 2.2 + Math.random()*.5,
+    yOffset: 1.2 + Math.random()*1.5,
+    speed: .3 + Math.random()*.4,
+    bobSpeed: 1 + Math.random()*2,
+    bobAmp: .1+Math.random()*.2,
+  };
+  scene.add(orb);
+  orbs.push(orb);
+}
+
+// Position character at bottom-right (so it doesn't block content)
+character.position.set(2.5,-.2,0);
+
+// ── MOUSE TRACKING ─────────────────────────────────────────
+const mouse = new THREE.Vector2(0,0);
+const targetMouse = new THREE.Vector2(0,0);
+addEventListener('mousemove',e=>{
+  targetMouse.x = (e.clientX/innerWidth)*2-1;
+  targetMouse.y = -(e.clientY/innerHeight)*2+1;
+});
+
+// Custom cursor
+const cur=document.getElementById('cur'),ring=document.getElementById('ring');
+addEventListener('mousemove',e=>{
+  cur.style.transform=`translate(${e.clientX}px,${e.clientY}px) translate(-50%,-50%)`;
+  ring.style.transform=`translate(${e.clientX}px,${e.clientY}px) translate(-50%,-50%)`;
+});
+
+// ── ANIMATION LOOP ─────────────────────────────────────────
+const clock = new THREE.Clock();
+let walkCycle = 0;
+
+function animate(){
+  const t = clock.getElapsedTime();
+  const dt = clock.getDelta();
+
+  // Smooth mouse
+  mouse.x += (targetMouse.x - mouse.x)*0.08;
+  mouse.y += (targetMouse.y - mouse.y)*0.08;
+
+  // Character looks at cursor
+  const lookX = mouse.x * 0.6;
+  const lookY = mouse.y * 0.4;
+  head.rotation.y = lookX;
+  head.rotation.x = -lookY*0.5;
+
+  // Eyes / pupils track within sockets
+  const pupilOffset = 0.04;
+  pupilL.position.x = -.15 + mouse.x*pupilOffset;
+  pupilL.position.y = .05 + mouse.y*pupilOffset;
+  pupilR.position.x = .15 + mouse.x*pupilOffset;
+  pupilR.position.y = .05 + mouse.y*pupilOffset;
+
+  // Body slight rotation toward cursor
+  character.rotation.y = lookX*0.3;
+
+  // Idle breathing
+  const breath = Math.sin(t*1.5)*0.02;
+  torso.scale.y = 1 + breath;
+  head.position.y = 1.9 + Math.sin(t*1.5)*0.015;
+
+  // Walking-in-place animation (subtle)
+  walkCycle += dt * 2;
+  const walkAmp = 0.15;
+  armL.rotation.x = Math.sin(walkCycle)*walkAmp;
+  armR.rotation.x = -Math.sin(walkCycle)*walkAmp;
+  legL.rotation.x = -Math.sin(walkCycle)*walkAmp*.7;
+  legR.rotation.x = Math.sin(walkCycle)*walkAmp*.7;
+
+  // Subtle hover bob
+  character.position.y = -.2 + Math.sin(t*0.8)*0.05;
+
+  // Wave with right arm occasionally
+  const waveT = (t % 8);
+  if(waveT > 6 && waveT < 7.5){
+    const p = (waveT-6)/1.5;
+    armR.rotation.z = Math.sin(p*Math.PI*4)*0.6 + p*Math.PI*0.5;
+    armR.rotation.x = -1.5;
+  } else {
+    armR.rotation.z *= 0.9;
+  }
+
+  // Blink
+  const blink = Math.sin(t*0.7);
+  const blinkScale = blink > 0.97 ? 0.1 : 1;
+  eyeL.scale.y = blinkScale;
+  eyeR.scale.y = blinkScale;
+  pupilL.scale.y = blinkScale;
+  pupilR.scale.y = blinkScale;
+
+  // Orbit orbs around character
+  orbs.forEach((orb,i)=>{
+    orb.userData.angle += orb.userData.speed * dt;
+    const a = orb.userData.angle;
+    orb.position.x = character.position.x + Math.cos(a)*orb.userData.radius;
+    orb.position.z = Math.sin(a)*orb.userData.radius;
+    orb.position.y = orb.userData.yOffset + Math.sin(t*orb.userData.bobSpeed)*orb.userData.bobAmp;
+    orb.rotation.x += dt*.5;
+    orb.rotation.y += dt*.8;
+  });
+
+  // Camera subtle parallax
+  camera.position.x = 0 + mouse.x*0.3;
+  camera.position.y = 1.5 + mouse.y*0.2;
+  camera.lookAt(1.5,1.3,0);
+
+  renderer.render(scene,camera);
+  requestAnimationFrame(animate);
+}
+
+// Resize
+addEventListener('resize',()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+// Kick off
+animate();
+
+// Hide loader
+setTimeout(()=>document.getElementById('loader').classList.add('hide'),800);
+</script>
+</body>
+</html>
